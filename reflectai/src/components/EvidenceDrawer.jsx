@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { X, Calendar, Activity, Clock, FileText } from 'lucide-react';
 
 /**
  * Drawer displaying exact cited evidence items (IDs, dates, text) for an insight or answer.
  */
-export function EvidenceDrawer({ open, onClose, title, evidenceIds = [], entries = [] }) {
+export const EvidenceDrawer = memo(function EvidenceDrawer({ open, onClose, title, evidenceIds = [], entries = [] }) {
   if (!open) return null;
 
   const entryMap = new Map(entries.map((e) => [e.id, e]));
@@ -84,4 +84,4 @@ export function EvidenceDrawer({ open, onClose, title, evidenceIds = [], entries
       </div>
     </div>
   );
-}
+});

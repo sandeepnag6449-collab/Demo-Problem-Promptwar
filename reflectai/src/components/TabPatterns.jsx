@@ -25,7 +25,7 @@ const CONFIDENCE_STYLES = {
  * Recharts Energy vs Workload chart, accessible data table, and Evidence Drawer.
  */
 export function TabPatterns() {
-  const { analysis, insights } = useReflect();
+  const { analysis, insights, dispatch } = useReflect();
   const [drawerState, setDrawerState] = useState({ open: false, title: '', evidenceIds: [] });
 
   const thinMonths = useMemo(
@@ -50,10 +50,10 @@ export function TabPatterns() {
     });
   };
 
-  const renderSection = (title, items, Icon, accentClass, borderAccent) => (
-    <section className="space-y-3">
+  const renderSection = (title, items, Icon, accentClass, cardTheme, blockTint) => (
+    <section className={`space-y-4 rounded-2xl border p-5 shadow-sm ${blockTint}`}>
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-slate-800">
           <Icon className={`h-4 w-4 ${accentClass}`} />
         </div>
         <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{title}</h2>
@@ -62,20 +62,20 @@ export function TabPatterns() {
         {items.map((ins) => (
           <article
             key={ins.id}
-            className={`flex flex-col justify-between rounded-2xl border border-t-4 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+            className={`flex flex-col justify-between rounded-2xl border border-t-4 p-5 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg ${
               ins.status === 'disagreed'
-                ? 'border-slate-200 border-t-slate-400 bg-slate-100/60 opacity-60 dark:border-slate-800 dark:bg-slate-900/40'
-                : `${borderAccent} bg-white dark:bg-slate-900`
+                ? 'border-slate-700 border-t-slate-500 bg-slate-800/60 text-slate-300 opacity-60'
+                : `${cardTheme} text-slate-100`
             }`}
           >
             <div>
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs font-semibold text-slate-200">
                   {ins.id}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {ins.status === 'disagreed' && (
-                    <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+                    <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-medium text-rose-300">
                       Disagreed
                     </span>
                   )}
@@ -88,18 +88,18 @@ export function TabPatterns() {
                   </span>
                 </div>
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{ins.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{ins.summary}</p>
+              <h3 className="text-base font-semibold text-white">{ins.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{ins.summary}</p>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+              <span className="text-xs font-medium text-slate-400">
                 {ins.evidenceIds?.length || 0} cited item(s)
               </span>
               <button
                 type="button"
                 onClick={() => openEvidence(ins)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/30"
               >
                 <Eye className="h-3.5 w-3.5" />
                 View Evidence
@@ -117,15 +117,27 @@ export function TabPatterns() {
       {thinMonths.length > 0 && (
         <div
           role="note"
-          className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-amber-50/80 to-orange-50/60 p-4 text-sm text-amber-950 shadow-sm dark:border-amber-800 dark:from-amber-950/50 dark:to-slate-900 dark:text-amber-200"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-          <div>
-            <p className="font-semibold">Thin Evidence Notice (&lt; 2 public entries)</p>
-            <p className="mt-0.5 text-xs sm:text-sm">
-              {thinMonths.map((m) => `${m.month} (${m.count} entries)`).join(', ')} — ReflectMe never invents conclusions for low-coverage months.
-            </p>
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <p className="font-semibold">Thin Evidence Notice (&lt; 2 public entries)</p>
+              <p className="mt-0.5 text-xs sm:text-sm">
+                {thinMonths
+                  .map((m) => `${m.month} (${m.count} ${m.count === 1 ? 'entry' : 'entries'})`)
+                  .join(', ')}{' '}
+                — ReflectMe never invents conclusions for low-coverage months.
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: 'SET_TAB', payload: 0 })}
+            className="shrink-0 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-sm transition hover:bg-amber-100 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200 dark:hover:bg-amber-950"
+          >
+            Add Missing Months
+          </button>
         </div>
       )}
 
@@ -214,9 +226,30 @@ export function TabPatterns() {
         </div>
       </section>
 
-      {renderSection('Key Patterns', grouped.pattern, TrendingUp, 'text-indigo-600 dark:text-indigo-400', 'border-slate-200/80 border-t-indigo-500 dark:border-slate-800 dark:border-t-indigo-400')}
-      {renderSection('Turning Points', grouped.turningPoint, Compass, 'text-emerald-600 dark:text-emerald-400', 'border-slate-200/80 border-t-emerald-500 dark:border-slate-800 dark:border-t-emerald-400')}
-      {renderSection('Blind Spots', grouped.blindSpot, ShieldAlert, 'text-rose-600 dark:text-rose-400', 'border-rose-200/80 border-t-rose-500 dark:border-rose-900/50 dark:border-t-rose-400')}
+      {renderSection(
+        'Key Patterns',
+        grouped.pattern,
+        TrendingUp,
+        'text-indigo-600 dark:text-indigo-400',
+        'border-indigo-700/80 border-t-cyan-400 bg-gradient-to-br from-indigo-900 via-indigo-950 to-violet-950',
+        'border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/70 dark:border-indigo-900/50 dark:from-slate-900 dark:via-indigo-950/30 dark:to-slate-900'
+      )}
+      {renderSection(
+        'Turning Points',
+        grouped.turningPoint,
+        Compass,
+        'text-teal-600 dark:text-teal-400',
+        'border-teal-700/80 border-t-emerald-400 bg-gradient-to-br from-teal-900 via-emerald-950 to-slate-900',
+        'border-emerald-200/70 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/70 dark:border-emerald-900/50 dark:from-slate-900 dark:via-emerald-950/30 dark:to-slate-900'
+      )}
+      {renderSection(
+        'Blind Spots',
+        grouped.blindSpot,
+        ShieldAlert,
+        'text-rose-600 dark:text-rose-400',
+        'border-rose-800/80 border-t-rose-400 bg-gradient-to-br from-rose-950 via-purple-950 to-slate-900',
+        'border-rose-200/70 bg-gradient-to-br from-rose-50/80 via-white to-purple-50/70 dark:border-rose-900/50 dark:from-slate-900 dark:via-rose-950/30 dark:to-slate-900'
+      )}
 
       <EvidenceDrawer
         open={drawerState.open}

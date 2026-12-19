@@ -6,6 +6,7 @@ import {
 } from './sanitize';
 
 export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+export const MAX_IMPORT_ROWS = 5000;
 const ALLOWED_EXTENSIONS = ['.csv', '.xlsx'];
 
 /**
@@ -88,7 +89,7 @@ function normalizeRow(raw, rowNum, defaultType, indexOffset) {
     retro: 'R',
   };
   const prefix = prefixMap[validType] || 'U';
-  const id = sanitizeText(raw.id) || `${prefix}-U${String(indexOffset + rowNum).padStart(3, '0')}`;
+  const id = neutralizeFormulaCell(raw.id) || `${prefix}-U${String(indexOffset + rowNum).padStart(3, '0')}`;
   const title = neutralizeFormulaCell(raw.title || raw.summary || '');
   const text = neutralizeFormulaCell(raw.text || raw.notes || raw.description || '');
   const dateStr = sanitizeText(raw.date || '');
@@ -150,9 +151,12 @@ export function parseSpreadsheetRows(rows, defaultType = 'journal', indexOffset 
     ['date', 'title', 'text', 'notes', 'energy', 'hours', 'type', 'id'].includes(h)
   );
 
-  const dataRows = hasHeader ? rows.slice(1) : rows;
+  const dataRows = (hasHeader ? rows.slice(1) : rows).slice(0, MAX_IMPORT_ROWS);
   const entries = [];
   const rowErrors = [];
+  if ((hasHeader ? rows.length - 1 : rows.length) > MAX_IMPORT_ROWS) {
+    rowErrors.push(`Truncated import to ${MAX_IMPORT_ROWS} rows for browser safety.`);
+  }
 
   dataRows.forEach((cells, idx) => {
     const rowNum = hasHeader ? idx + 2 : idx + 1;

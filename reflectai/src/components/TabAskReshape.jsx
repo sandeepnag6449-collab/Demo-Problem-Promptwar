@@ -33,6 +33,8 @@ export function TabAskReshape({ onAskGemini }) {
   const [editSummary, setEditSummary] = useState('');
   const [challengeTarget, setChallengeTarget] = useState(null);
   const [challengeNote, setChallengeNote] = useState('');
+  const [editingQaId, setEditingQaId] = useState(null);
+  const [editQaText, setEditQaText] = useState('');
 
   const handleAsk = async (qText) => {
     const cleanQ = sanitizeText(qText || question);
@@ -126,14 +128,14 @@ export function TabAskReshape({ onAskGemini }) {
       )}
 
       {/* Q&A Section */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/80 via-white to-cyan-50/70 p-5 shadow-sm dark:border-sky-900/50 dark:from-slate-900 dark:via-sky-950/30 dark:to-slate-900">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
             <MessageSquare className="h-4 w-4" />
           </div>
           <div>
             <h2 className="text-base font-bold tracking-tight">Ask Your Year</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Answers cite public evidence IDs only and explicitly admit thin-evidence months.
             </p>
           </div>
@@ -204,7 +206,46 @@ export function TabAskReshape({ onAskGemini }) {
                     </span>
                   )}
                 </div>
-                <p className={msg.status === 'disagreed' ? 'line-through opacity-60' : ''}>{msg.text}</p>
+                {editingQaId === msg.id ? (
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      type="text"
+                      value={editQaText}
+                      onChange={(e) => setEditQaText(e.target.value)}
+                      aria-label="Edit Q&A answer text"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editQaText.trim()) {
+                          dispatch({
+                            type: 'OVERRIDE_QA_MESSAGE',
+                            payload: {
+                              messageId: msg.id,
+                              status: 'edited',
+                              text: sanitizeText(editQaText),
+                              note: 'Edited Q&A answer',
+                            },
+                          });
+                        }
+                        setEditingQaId(null);
+                      }}
+                      className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingQaId(null)}
+                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs dark:border-slate-700"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <p className={msg.status === 'disagreed' ? 'line-through opacity-60' : ''}>{msg.text}</p>
+                )}
                 {msg.evidenceIds && msg.evidenceIds.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {msg.evidenceIds.map((id) => (
@@ -255,18 +296,8 @@ export function TabAskReshape({ onAskGemini }) {
                     <button
                       type="button"
                       onClick={() => {
-                        const updated = window.prompt('Edit answer text:', msg.text);
-                        if (updated !== null && updated.trim()) {
-                          dispatch({
-                            type: 'OVERRIDE_QA_MESSAGE',
-                            payload: {
-                              messageId: msg.id,
-                              status: 'edited',
-                              text: sanitizeText(updated),
-                              note: 'Edited Q&A answer',
-                            },
-                          });
-                        }
+                        setEditingQaId(msg.id);
+                        setEditQaText(msg.text);
                       }}
                       className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-700"
                     >
@@ -282,26 +313,28 @@ export function TabAskReshape({ onAskGemini }) {
 
       {/* Reshape Insights + Override Log */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="space-y-3 lg:col-span-2">
-          <h2 className="text-base font-semibold">Reshape Insights (Affects Plan &amp; Story)</h2>
+        <section className="space-y-3 rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/70 via-white to-cyan-50/60 p-5 shadow-sm dark:border-sky-900/50 dark:from-slate-900 dark:via-sky-950/20 dark:to-slate-900 lg:col-span-2">
+          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            Reshape Insights (Affects Plan &amp; Story)
+          </h2>
           {insights.map((ins) => (
             <article
               key={ins.id}
-              className={`rounded-xl border p-4 ${
+              className={`rounded-2xl border border-t-4 p-4 text-slate-100 shadow-md transition-all hover:shadow-lg ${
                 ins.status === 'disagreed'
-                  ? 'border-rose-200 bg-rose-50/40 opacity-70 dark:border-rose-900 dark:bg-rose-950/20'
-                  : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                  ? 'border-rose-700/70 border-t-rose-400 bg-slate-900/70 opacity-70'
+                  : 'border-sky-700/80 border-t-sky-400 bg-gradient-to-br from-sky-900 via-blue-950 to-slate-900'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-semibold text-slate-500">{ins.id}</span>
+                <span className="rounded bg-white/10 px-2 py-0.5 font-mono font-semibold text-sky-200">{ins.id}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 font-medium capitalize ${
+                  className={`rounded-full px-2.5 py-0.5 font-semibold capitalize ${
                     ins.status === 'disagreed'
-                      ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'
+                      ? 'bg-rose-500/25 text-rose-200'
                       : ins.status === 'edited'
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
-                      : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+                      ? 'bg-amber-500/25 text-amber-200'
+                      : 'bg-emerald-500/25 text-emerald-200'
                   }`}
                 >
                   {ins.status}
@@ -315,27 +348,27 @@ export function TabAskReshape({ onAskGemini }) {
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
                     aria-label="Edit insight title"
-                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                    className="w-full rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sm text-slate-900"
                   />
                   <textarea
                     rows={2}
                     value={editSummary}
                     onChange={(e) => setEditSummary(e.target.value)}
                     aria-label="Edit insight summary"
-                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
+                    className="w-full rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-sm text-slate-900"
                   />
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => saveEditInsight(ins.id)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-medium text-white"
+                      className="inline-flex items-center gap-1 rounded-lg bg-sky-500 px-3 py-1 text-xs font-semibold text-white hover:bg-sky-400"
                     >
                       <Check className="h-3.5 w-3.5" /> Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs dark:border-slate-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-3 py-1 text-xs text-white hover:bg-white/20"
                     >
                       <X className="h-3.5 w-3.5" /> Cancel
                     </button>
@@ -343,8 +376,8 @@ export function TabAskReshape({ onAskGemini }) {
                 </div>
               ) : (
                 <>
-                  <h3 className="mt-1 font-semibold text-slate-900 dark:text-slate-100">{ins.title}</h3>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{ins.summary}</p>
+                  <h3 className="mt-1 font-semibold text-white">{ins.title}</h3>
+                  <p className="mt-1 text-sm text-sky-100/90">{ins.summary}</p>
                 </>
               )}
 
@@ -356,12 +389,12 @@ export function TabAskReshape({ onAskGemini }) {
                     onChange={(e) => setChallengeNote(e.target.value)}
                     placeholder="Why do you challenge this conclusion?"
                     aria-label="Challenge reason"
-                    className="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    className="flex-1 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500"
                   />
                   <button
                     type="button"
                     onClick={() => submitChallenge(ins)}
-                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white"
+                    className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-400"
                   >
                     Apply
                   </button>
@@ -375,21 +408,21 @@ export function TabAskReshape({ onAskGemini }) {
                     setChallengeTarget(challengeTarget === ins.id ? null : ins.id);
                     setEditingId(null);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
                 >
                   <ShieldQuestion className="h-3.5 w-3.5" /> Challenge
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDisagreeInsight(ins)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-300 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2.5 py-1 text-xs font-medium text-rose-200 hover:bg-rose-500/30"
                 >
                   <ThumbsDown className="h-3.5 w-3.5" /> Disagree
                 </button>
                 <button
                   type="button"
                   onClick={() => startEditInsight(ins)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
                 >
                   <Pencil className="h-3.5 w-3.5" /> Edit
                 </button>
@@ -399,12 +432,12 @@ export function TabAskReshape({ onAskGemini }) {
         </section>
 
         {/* Override Log */}
-        <aside className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <aside className="rounded-2xl border border-cyan-700/70 bg-gradient-to-br from-cyan-950 via-slate-900 to-sky-950 p-5 text-slate-100 shadow-md">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-            <h2 className="text-sm font-semibold">Override Log ({state.overrideLog.length})</h2>
+            <History className="h-4 w-4 text-cyan-300" />
+            <h2 className="text-sm font-bold text-white">Override Log ({state.overrideLog.length})</h2>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-cyan-200/75">
             Every challenge, edit, or disagreement is recorded here.
           </p>
           <div className="mt-3 space-y-2">
@@ -414,13 +447,13 @@ export function TabAskReshape({ onAskGemini }) {
               state.overrideLog.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                  className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-xs"
                 >
-                  <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-cyan-300">
                     <span>{log.insightId}</span>
                     <span>{log.timestamp}</span>
                   </div>
-                  <p className="mt-1 font-medium capitalize text-slate-800 dark:text-slate-200">
+                  <p className="mt-1 font-medium capitalize text-white">
                     {log.action}: {log.note}
                   </p>
                 </div>

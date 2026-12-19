@@ -67,25 +67,27 @@ export function TabShareStory() {
       </div>
 
       {/* Story Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 rounded-2xl border border-slate-200/80 bg-slate-100/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/60 md:grid-cols-3">
         {storyCards.map((card) => (
           <article
             key={card.id}
-            className="flex flex-col justify-between rounded-2xl border border-slate-200/80 border-t-4 border-t-indigo-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:border-t-indigo-400 dark:bg-slate-900"
+            className="flex flex-col justify-between rounded-2xl border border-slate-700/80 border-t-4 border-t-emerald-400 bg-gradient-to-br from-slate-800 via-slate-900 to-zinc-950 p-5 text-slate-100 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
           >
             <div>
-              <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-mono font-semibold">{card.id}</span>
-                <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
+              <div className="mb-2 flex items-center justify-between text-xs text-slate-300">
+                <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono font-semibold text-emerald-300">
+                  {card.id}
+                </span>
+                <span className="inline-flex items-center gap-1 font-medium text-emerald-300">
                   <Sparkles className="h-3.5 w-3.5" /> Share-Safe
                 </span>
               </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">{card.title}</h3>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <h3 className="text-base font-semibold text-white">{card.title}</h3>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300">
                 {card.body}
               </p>
             </div>
-            <p className="mt-4 border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            <p className="mt-4 border-t border-white/10 pt-2 text-xs text-slate-400">
               Grounded in {card.evidenceCount} public signal(s)
             </p>
           </article>

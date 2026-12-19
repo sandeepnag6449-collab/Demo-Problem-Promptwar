@@ -177,30 +177,30 @@ export function TabPlan() {
           return (
             <section
               key={quarter}
-              className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-2xl border border-fuchsia-200/80 bg-gradient-to-br from-fuchsia-50/75 via-white to-pink-50/60 p-5 shadow-sm dark:border-fuchsia-900/50 dark:from-slate-900 dark:via-fuchsia-950/20 dark:to-slate-900"
             >
               <h3 className="mb-3.5 flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white">
                 <span className="inline-flex items-center gap-2">
-                  <span className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                  <span className="rounded-lg bg-gradient-to-r from-fuchsia-600 to-pink-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">
                     {quarter}
                   </span>
                   Roadmap
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-full bg-fuchsia-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-fuchsia-800 dark:bg-fuchsia-950 dark:text-fuchsia-300">
                   {items.length}
                 </span>
               </h3>
               <div className="space-y-2.5">
                 {items.length === 0 ? (
-                  <p className="text-xs text-slate-400">No actions scheduled for {quarter}.</p>
+                  <p className="text-xs text-slate-500">No actions scheduled for {quarter}.</p>
                 ) : (
                   items.map((item) => (
                     <div
                       key={item.id}
-                      className={`rounded-lg border p-3 ${
+                      className={`rounded-xl border border-t-4 p-3.5 text-slate-100 shadow-md transition-all hover:shadow-lg ${
                         item.done
-                          ? 'border-emerald-200 bg-emerald-50/40 opacity-75 dark:border-emerald-900 dark:bg-emerald-950/20'
-                          : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40'
+                          ? 'border-emerald-700/70 border-t-emerald-400 bg-emerald-950/80 opacity-80'
+                          : 'border-fuchsia-800/70 border-t-pink-400 bg-gradient-to-br from-fuchsia-950 via-purple-950 to-slate-900'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -213,7 +213,7 @@ export function TabPlan() {
                             })
                           }
                           aria-label={item.done ? `Mark ${item.title} incomplete` : `Mark ${item.title} complete`}
-                          className="mt-0.5 text-indigo-600 dark:text-indigo-400"
+                          className="mt-0.5 text-fuchsia-300 hover:text-white"
                         >
                           {item.done ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                         </button>
@@ -226,7 +226,7 @@ export function TabPlan() {
                             <span className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                               {item.effort}
                             </span>
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="text-[11px] text-fuchsia-200/75">
                               From: {item.motivatingInsightId}
                             </span>
                           </div>
@@ -238,7 +238,7 @@ export function TabPlan() {
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
                                 aria-label="Edit plan item title"
-                                className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                                className="flex-1 rounded border border-fuchsia-300 bg-white px-2 py-1 text-xs text-slate-900"
                               />
                               <button
                                 type="button"
@@ -250,7 +250,7 @@ export function TabPlan() {
                                   setEditingId(null);
                                 }}
                                 aria-label="Save edit"
-                                className="rounded bg-indigo-600 p-1 text-white"
+                                className="rounded bg-fuchsia-600 p-1 text-white hover:bg-fuchsia-500"
                               >
                                 <Check className="h-3.5 w-3.5" />
                               </button>
@@ -258,7 +258,7 @@ export function TabPlan() {
                                 type="button"
                                 onClick={() => setEditingId(null)}
                                 aria-label="Cancel edit"
-                                className="rounded border border-slate-300 p-1 dark:border-slate-700"
+                                className="rounded border border-white/25 bg-white/10 p-1 text-white hover:bg-white/20"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -266,7 +266,7 @@ export function TabPlan() {
                           ) : (
                             <p
                               className={`text-sm font-medium ${
-                                item.done ? 'line-through text-slate-500' : 'text-slate-900 dark:text-slate-100'
+                                item.done ? 'line-through text-emerald-200/70' : 'text-white'
                               }`}
                             >
                               {item.title}
@@ -282,7 +282,7 @@ export function TabPlan() {
                               setEditTitle(item.title);
                             }}
                             aria-label={`Edit ${item.title}`}
-                            className="rounded p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"
+                            className="rounded p-1 text-fuchsia-200 hover:bg-white/15 hover:text-white"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -290,7 +290,7 @@ export function TabPlan() {
                             type="button"
                             onClick={() => dispatch({ type: 'DELETE_PLAN_ITEM', payload: item.id })}
                             aria-label={`Delete ${item.title}`}
-                            className="rounded p-1 text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-900/40"
+                            className="rounded p-1 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

@@ -7,10 +7,15 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          charts: ['recharts'],
-          excel: ['read-excel-file/browser'],
-          icons: ['lucide-react'],
+        manualChunks(id) {
+          if (id.includes('node_modules/lodash')) return 'vendor-lodash';
+          if (id.includes('node_modules/recharts')) return 'recharts-core';
+          if (id.includes('node_modules/d3-') || id.includes('node_modules/victory-vendor')) {
+            return 'charts-vendor';
+          }
+          if (id.includes('node_modules/read-excel-file')) return 'excel';
+          if (id.includes('node_modules/lucide-react')) return 'icons';
+          return undefined;
         },
       },
     },

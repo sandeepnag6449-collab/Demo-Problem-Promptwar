@@ -208,7 +208,9 @@ export function analyzeYearLocal(allEntries = []) {
   // 6. Blind Spot: Thin / missing evidence months (explicitly never inventing conclusions)
   const thinMonths = monthlyStats.filter((m) => m.thinEvidence);
   if (thinMonths.length > 0) {
-    const thinNames = thinMonths.map((m) => `${m.month} (${m.count} entries)`).join(', ');
+    const thinNames = thinMonths
+      .map((m) => `${m.month} (${m.count} ${m.count === 1 ? 'entry' : 'entries'})`)
+      .join(', ');
     const thinIds = thinMonths.flatMap((m) => m.entryIds);
     insights.push({
       id: 'INS-06',

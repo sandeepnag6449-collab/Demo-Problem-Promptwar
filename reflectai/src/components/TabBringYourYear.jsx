@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import readXlsxFile from 'read-excel-file/browser';
 import {
   Database,
@@ -27,6 +27,65 @@ const TYPE_BADGE = {
   retro: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300',
 };
 
+const EntryRow = memo(function EntryRow({ entry, onTogglePrivate }) {
+  return (
+    <div
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-l-4 p-3.5 text-slate-100 shadow-sm transition-all hover:shadow-md ${
+        entry.private
+          ? 'border-amber-700/80 border-l-amber-400 bg-gradient-to-r from-amber-950 via-stone-900 to-slate-900'
+          : 'border-stone-700/80 border-l-orange-400 bg-gradient-to-r from-stone-800 via-stone-900 to-slate-900'
+      }`}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono font-semibold text-amber-200">
+            {entry.id}
+          </span>
+          <span className={`rounded-md px-2 py-0.5 font-medium capitalize ${TYPE_BADGE[entry.type] || TYPE_BADGE.journal}`}>
+            {entry.type}
+          </span>
+          <span className="text-slate-300">
+            {entry.date || 'Blank date'}
+          </span>
+          {entry.energy !== undefined && (
+            <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-medium text-emerald-300">
+              Energy: {String(entry.energy)}
+            </span>
+          )}
+          {entry.hours !== undefined && (
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-medium text-slate-200">
+              {entry.hours}h/wk
+            </span>
+          )}
+          {entry.private && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/25 px-2 py-0.5 font-medium text-amber-200">
+              <Lock className="h-3 w-3" /> Private
+            </span>
+          )}
+        </div>
+        <p className="mt-1.5 truncate text-sm font-semibold text-white">
+          {entry.title}
+        </p>
+        <p className="truncate text-xs text-slate-300">{entry.text}</p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onTogglePrivate(entry.id)}
+        aria-pressed={entry.private}
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+          entry.private
+            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm hover:brightness-110'
+            : 'border border-white/20 bg-white/10 text-slate-100 hover:bg-white/20'
+        }`}
+      >
+        {entry.private ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+        {entry.private ? 'Private' : 'Mark Private'}
+      </button>
+    </div>
+  );
+});
+
 /**
  * Tab 1: Bring Your Year — sample data loader, paste/file import, live counters, and Mark Private toggles.
  */
@@ -45,6 +104,11 @@ export function TabBringYourYear() {
     }
     return state.entries;
   }, [state.entries, filterMode]);
+
+  const handleTogglePrivate = useCallback(
+    (id) => dispatch({ type: 'TOGGLE_PRIVATE', payload: id }),
+    [dispatch]
+  );
 
   const handleLoadSample = (mode) => {
     dispatch({ type: 'LOAD_SAMPLE', payload: mode });
@@ -140,20 +204,24 @@ export function TabBringYourYear() {
 
       {/* Sample Loader + Import */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Database className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              <h2 className="text-base font-semibold">Load Sample Year</h2>
+        <section className="rounded-2xl border border-slate-200/80 border-t-4 border-t-amber-500 bg-gradient-to-br from-white via-amber-50/25 to-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:border-t-amber-400 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                <Database className="h-4 w-4" />
+              </div>
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                Load Sample Year
+              </h2>
             </div>
-            <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+            <div className="inline-flex rounded-xl border border-amber-200/80 bg-amber-50/70 p-0.5 dark:border-slate-700 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={() => handleLoadSample('individual')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   state.sampleMode === 'individual'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-amber-900 dark:text-slate-300'
                 }`}
               >
                 <User className="h-3.5 w-3.5" /> Individual
@@ -161,35 +229,35 @@ export function TabBringYourYear() {
               <button
                 type="button"
                 onClick={() => handleLoadSample('team')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   state.sampleMode === 'team'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-amber-900 dark:text-slate-300'
                 }`}
               >
                 <Users className="h-3.5 w-3.5" /> Team
               </button>
             </div>
           </div>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Auto-loaded with journal notes, calendar events, expenses, project logs, and retros — including May burnout, August launch high, March thin data (1 entry), October gap (0 entries), and 2 messy rows.
           </p>
           <button
             type="button"
             onClick={() => handleLoadSample(state.sampleMode)}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-amber-500/20 transition hover:brightness-110"
           >
             <Database className="h-4 w-4" />
             Reload Sample Year ({state.sampleMode})
           </button>
 
-          <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+          <div className="mt-5 rounded-xl border-2 border-dashed border-amber-300/80 bg-amber-50/40 p-3.5 transition hover:border-amber-400 hover:bg-amber-50/70 dark:border-amber-800/50 dark:bg-amber-950/20">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-amber-900/80 dark:text-amber-300">
               Upload .csv or .xlsx (2 MB max)
             </label>
-            <div className="mt-2 flex items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
-                <FileSpreadsheet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 shadow-sm transition hover:bg-amber-50 dark:border-amber-700 dark:bg-slate-800 dark:text-amber-200 dark:hover:bg-slate-700">
+                <FileSpreadsheet className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 Choose File
                 <input
                   type="file"
@@ -205,41 +273,52 @@ export function TabBringYourYear() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Upload className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              <h2 className="text-base font-semibold">Paste Notes or CSV</h2>
+        <section className="flex flex-col justify-between rounded-2xl border border-slate-200/80 border-t-4 border-t-indigo-500 bg-gradient-to-br from-white via-indigo-50/25 to-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:border-t-indigo-400 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  <Upload className="h-4 w-4" />
+                </div>
+                <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                  Paste Notes or CSV
+                </h2>
+              </div>
+              <select
+                aria-label="Default entry category for pasted data"
+                value={pasteType}
+                onChange={(e) => setPasteType(e.target.value)}
+                className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <option value="journal">Journal</option>
+                <option value="calendar">Calendar</option>
+                <option value="expense">Expense</option>
+                <option value="project">Project Log</option>
+                <option value="retro">Retro</option>
+              </select>
             </div>
-            <select
-              aria-label="Default entry category for pasted data"
-              value={pasteType}
-              onChange={(e) => setPasteType(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-800"
-            >
-              <option value="journal">Journal</option>
-              <option value="calendar">Calendar</option>
-              <option value="expense">Expense</option>
-              <option value="project">Project Log</option>
-              <option value="retro">Retro</option>
-            </select>
+            <textarea
+              rows={5}
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              placeholder={'Paste CSV rows or lines like:\n2025-10-12 | October catch-up | Shipped cleanup sprint | 7 | 40'}
+              aria-label="Paste year entries or CSV"
+              className="mt-3.5 w-full rounded-xl border border-slate-200 bg-white/90 p-3 text-sm text-slate-900 shadow-inner placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100"
+            />
           </div>
-          <textarea
-            rows={4}
-            value={pasteText}
-            onChange={(e) => setPasteText(e.target.value)}
-            placeholder={'Paste CSV rows or lines like:\n2025-10-12 | October catch-up | Shipped cleanup sprint | 7 | 40'}
-            aria-label="Paste year entries or CSV"
-            className="mt-3 w-full rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          />
-          <button
-            type="button"
-            onClick={handlePasteImport}
-            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
-          >
-            <Upload className="h-4 w-4" />
-            Import Pasted Rows
-          </button>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Supports CSV headers or <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-slate-800">date | title | text</code>
+            </span>
+            <button
+              type="button"
+              onClick={handlePasteImport}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:brightness-110"
+            >
+              <Upload className="h-4 w-4" />
+              Import Pasted Rows
+            </button>
+          </div>
         </section>
       </div>
 
@@ -274,17 +353,17 @@ export function TabBringYourYear() {
       )}
 
       {/* Entry List with Mark Private toggle */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/70 p-5 shadow-sm dark:border-amber-900/50 dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
               Year Entries ({filteredEntries.length})
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Toggle &quot;Mark Private&quot; on any entry to exclude it from AI calls, insights, and shared stories.
             </p>
           </div>
-          <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+          <div className="flex gap-1 rounded-xl border border-amber-200/70 bg-white/80 p-1 dark:border-slate-700 dark:bg-slate-800">
             {['all', 'public', 'private', 'messy'].map((mode) => (
               <button
                 key={mode}
@@ -292,8 +371,8 @@ export function TabBringYourYear() {
                 onClick={() => setFilterMode(mode)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   filterMode === mode
-                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-amber-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {mode}
@@ -304,61 +383,7 @@ export function TabBringYourYear() {
 
         <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
           {filteredEntries.map((entry) => (
-            <div
-              key={entry.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border-l-4 border p-3.5 transition-all hover:shadow-sm ${
-                entry.private
-                  ? 'border-indigo-200 border-l-indigo-500 bg-gradient-to-r from-indigo-50/80 to-white dark:border-indigo-800/70 dark:border-l-indigo-400 dark:from-indigo-950/40 dark:to-slate-900'
-                  : 'border-slate-200/80 border-l-slate-300 bg-slate-50/60 hover:bg-white dark:border-slate-800 dark:border-l-slate-700 dark:bg-slate-800/40 dark:hover:bg-slate-800/70'
-              }`}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-md bg-slate-900/5 px-1.5 py-0.5 font-mono font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
-                    {entry.id}
-                  </span>
-                  <span className={`rounded-md px-2 py-0.5 font-medium capitalize ${TYPE_BADGE[entry.type] || TYPE_BADGE.journal}`}>
-                    {entry.type}
-                  </span>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {entry.date || 'Blank date'}
-                  </span>
-                  {entry.energy !== undefined && (
-                    <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                      Energy: {String(entry.energy)}
-                    </span>
-                  )}
-                  {entry.hours !== undefined && (
-                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {entry.hours}h/wk
-                    </span>
-                  )}
-                  {entry.private && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-medium text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300">
-                      <Lock className="h-3 w-3" /> Private
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {entry.title}
-                </p>
-                <p className="truncate text-xs text-slate-600 dark:text-slate-400">{entry.text}</p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'TOGGLE_PRIVATE', payload: entry.id })}
-                aria-pressed={entry.private}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                  entry.private
-                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm hover:brightness-110'
-                    : 'border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {entry.private ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-                {entry.private ? 'Private' : 'Mark Private'}
-              </button>
-            </div>
+            <EntryRow key={entry.id} entry={entry} onTogglePrivate={handleTogglePrivate} />
           ))}
         </div>
       </section>

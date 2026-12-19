@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { useReflect } from '../context/ReflectContext';
 
 /**
  * Studio-grade hero banner featuring the 3D glassmorphic illustration and live privacy/coverage summary.
  */
-export function HeroBanner() {
+export const HeroBanner = memo(function HeroBanner() {
   const { coverage, dispatch } = useReflect();
 
   return (
@@ -65,4 +65,4 @@ export function HeroBanner() {
       </div>
     </section>
   );
-}
+});

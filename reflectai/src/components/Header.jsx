@@ -44,23 +44,23 @@ export function Header({ onRunGemini }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl shadow-md shadow-amber-500/20 ring-2 ring-amber-400/30"
+              className="flex h-10 w-10 items-center justify-center rounded-xl shadow-md shadow-red-600/25 ring-2 ring-red-500/25"
               aria-hidden="true"
             >
               <svg viewBox="0 0 40 40" fill="none" className="h-10 w-10 rounded-xl">
                 <defs>
                   <linearGradient id="rm-hdr-bg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#f59e0b" />
-                    <stop offset="100%" stopColor="#ea580c" />
+                    <stop offset="0%" stopColor="#dc2626" />
+                    <stop offset="100%" stopColor="#991b1b" />
                   </linearGradient>
                   <linearGradient id="rm-hdr-spark" x1="20" y1="10" x2="20" y2="30" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="100%" stopColor="#fef3c7" />
+                    <stop offset="100%" stopColor="#fecaca" />
                   </linearGradient>
                 </defs>
                 <rect width="40" height="40" rx="11" fill="url(#rm-hdr-bg)" />
-                <path d="M14.5 11.5C10.5 14 9 17.5 9 20C9 22.5 10.5 26 14.5 28.5" stroke="white" strokeOpacity="0.92" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M25.5 11.5C29.5 14 31 17.5 31 20C31 22.5 29.5 26 25.5 28.5" stroke="#fef3c7" strokeOpacity="0.95" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M14.5 11.5C10.5 14 9 17.5 9 20C9 22.5 10.5 26 14.5 28.5" stroke="white" strokeOpacity="0.95" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M25.5 11.5C29.5 14 31 17.5 31 20C31 22.5 29.5 26 25.5 28.5" stroke="#fecaca" strokeOpacity="0.95" strokeWidth="2.2" strokeLinecap="round" />
                 <line x1="20" y1="8.5" x2="20" y2="31.5" stroke="white" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="2 2" />
                 <path d="M20 12.5L22 18L27.5 20L22 22L20 27.5L18 22L12.5 20L18 18L20 12.5Z" fill="url(#rm-hdr-spark)" />
               </svg>
@@ -68,11 +68,11 @@ export function Header({ onRunGemini }) {
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 ReflectMe{' '}
-                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-amber-400 dark:to-orange-400">
+                <span className="bg-gradient-to-r from-red-600 to-red-800 bg-clip-text text-transparent dark:from-red-400 dark:to-red-500">
                   -AI
                 </span>
               </h1>
-              <p className="text-xs font-medium text-amber-800/80 dark:text-amber-300/80">
+              <p className="text-xs font-medium text-red-700/80 dark:text-red-300/80">
                 Year-in-Review Analyst
               </p>
             </div>
