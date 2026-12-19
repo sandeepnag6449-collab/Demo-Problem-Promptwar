@@ -71,7 +71,7 @@ export async function fetchGeminiInsights(apiKey, allEntries) {
   const validIds = new Set(publicEntries.map((e) => e.id));
 
   const prompt = [
-    'You are ReflectAI, an evidence-strict Year-in-Review Analyst.',
+    'You are ReflectMe, an evidence-strict Year-in-Review Analyst.',
     'Analyze the user data below and return STRICT JSON: an array of 6-8 insight objects.',
     'Each object must have: id (e.g. "INS-01"), category ("pattern" | "turningPoint" | "blindSpot"), title, summary, confidence ("High" | "Moderate" | "Thin Evidence"), evidenceIds (array of exact IDs from <USER_DATA>).',
     'Never invent IDs. For months with < 2 entries, mark confidence as "Thin Evidence".',

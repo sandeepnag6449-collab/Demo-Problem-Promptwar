@@ -67,7 +67,7 @@ export function SelfTestPanel() {
   };
 
   return (
-    <section className="mt-8 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <FlaskConical className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />

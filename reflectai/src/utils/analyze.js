@@ -214,7 +214,7 @@ export function analyzeYearLocal(allEntries = []) {
       id: 'INS-06',
       category: 'blindSpot',
       title: `Thin Evidence Months: ${thinMonths.map((m) => m.month).join(' & ')}`,
-      summary: `Insufficient data to draw conclusions for ${thinNames}. Rather than guessing, ReflectAI flags these gaps as blind spots in your annual visibility.`,
+      summary: `Insufficient data to draw conclusions for ${thinNames}. Rather than guessing, ReflectMe flags these gaps as blind spots in your annual visibility.`,
       confidence: 'Thin Evidence',
       evidenceIds: thinIds,
       status: 'accepted',

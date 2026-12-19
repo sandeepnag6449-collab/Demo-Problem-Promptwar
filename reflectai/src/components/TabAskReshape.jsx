@@ -126,14 +126,18 @@ export function TabAskReshape({ onAskGemini }) {
       )}
 
       {/* Q&A Section */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-          <h2 className="text-base font-semibold">Ask Your Year</h2>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+            <MessageSquare className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold tracking-tight">Ask Your Year</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Answers cite public evidence IDs only and explicitly admit thin-evidence months.
+            </p>
+          </div>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Answers cite public evidence IDs only and explicitly admit thin-evidence months.
-        </p>
 
         <div className="mt-3 flex flex-wrap gap-2">
           {QUICK_CHIPS.map((chip) => (
@@ -192,7 +196,7 @@ export function TabAskReshape({ onAskGemini }) {
               >
                 <div className="mb-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                   <span className="font-semibold uppercase">
-                    {msg.role === 'user' ? 'You' : 'ReflectAI'}
+                    {msg.role === 'user' ? 'You' : 'ReflectMe'}
                   </span>
                   {msg.confidence && (
                     <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">

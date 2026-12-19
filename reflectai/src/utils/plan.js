@@ -191,7 +191,7 @@ export function buildStoryCards(publicEntries = [], insights = [], planItems = [
  * @returns {string}
  */
 export function exportPlanMarkdown(planItems = []) {
-  const lines = ['# ReflectAI — Next Year Roadmap (Q1–Q4)', ''];
+  const lines = ['# ReflectMe : Year-in-Review Analyst — Next Year Roadmap (Q1–Q4)', ''];
   for (const q of ['Q1', 'Q2', 'Q3', 'Q4']) {
     const items = planItems.filter((p) => p.quarter === q);
     lines.push(`## ${q}`);
@@ -257,7 +257,7 @@ export function buildLinkedInDraft(storyCards = []) {
     .join('\n\n');
 
   return [
-    'Just wrapped up my Year-in-Review with ReflectAI — turning a full year of notes, calendar blocks, and project logs into an evidence-backed roadmap (with all private items safely excluded).',
+    'Just wrapped up my Year-in-Review with ReflectMe : Year-in-Review Analyst — turning a full year of notes, calendar blocks, and project logs into an evidence-backed roadmap (with all private items safely excluded).',
     '',
     summaryLines,
     '',

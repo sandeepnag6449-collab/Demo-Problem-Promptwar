@@ -10,7 +10,7 @@ export function HeroBanner() {
 
   return (
     <section
-      aria-label="ReflectAI overview"
+      aria-label="ReflectMe : Year-in-Review Analyst overview"
       className="relative mb-6 overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white shadow-xl"
     >
       <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />

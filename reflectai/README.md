@@ -1,4 +1,4 @@
-# ReflectAI — Year-in-Review Analyst
+# ReflectMe : Year-in-Review Analyst
 
 A privacy-first, evidence-backed Year-in-Review web application built with **Vite + React 18**, **Tailwind CSS v3.4**, **Recharts**, **Lucide React**, and **read-excel-file**. No backend, no router, and works immediately out of the box with zero API key required.
 

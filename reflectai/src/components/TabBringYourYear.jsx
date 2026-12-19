@@ -19,6 +19,14 @@ import {
   validateUploadFile,
 } from '../utils/parse';
 
+const TYPE_BADGE = {
+  journal: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300',
+  calendar: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
+  expense: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
+  project: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+  retro: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300',
+};
+
 /**
  * Tab 1: Bring Your Year — sample data loader, paste/file import, live counters, and Mark Private toggles.
  */
@@ -266,24 +274,26 @@ export function TabBringYourYear() {
       )}
 
       {/* Entry List with Mark Private toggle */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold">Year Entries ({filteredEntries.length})</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              Year Entries ({filteredEntries.length})
+            </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Toggle &quot;Mark Private&quot; on any entry to exclude it from AI calls, insights, and shared stories.
             </p>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
             {['all', 'public', 'private', 'messy'].map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setFilterMode(mode)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   filterMode === mode
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 {mode}
@@ -292,34 +302,44 @@ export function TabBringYourYear() {
           </div>
         </div>
 
-        <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
           {filteredEntries.map((entry) => (
             <div
               key={entry.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border-l-4 border p-3.5 transition-all hover:shadow-sm ${
                 entry.private
-                  ? 'border-indigo-300 bg-indigo-50/70 dark:border-indigo-800 dark:bg-indigo-950/30'
-                  : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40'
+                  ? 'border-indigo-200 border-l-indigo-500 bg-gradient-to-r from-indigo-50/80 to-white dark:border-indigo-800/70 dark:border-l-indigo-400 dark:from-indigo-950/40 dark:to-slate-900'
+                  : 'border-slate-200/80 border-l-slate-300 bg-slate-50/60 hover:bg-white dark:border-slate-800 dark:border-l-slate-700 dark:bg-slate-800/40 dark:hover:bg-slate-800/70'
               }`}
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="rounded-md bg-slate-900/5 px-1.5 py-0.5 font-mono font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
                     {entry.id}
                   </span>
-                  <span className="rounded bg-slate-200 px-1.5 py-0.5 capitalize text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                  <span className={`rounded-md px-2 py-0.5 font-medium capitalize ${TYPE_BADGE[entry.type] || TYPE_BADGE.journal}`}>
                     {entry.type}
                   </span>
                   <span className="text-slate-500 dark:text-slate-400">
                     {entry.date || 'Blank date'}
                   </span>
+                  {entry.energy !== undefined && (
+                    <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                      Energy: {String(entry.energy)}
+                    </span>
+                  )}
+                  {entry.hours !== undefined && (
+                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {entry.hours}h/wk
+                    </span>
+                  )}
                   {entry.private && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-medium text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300">
                       <Lock className="h-3 w-3" /> Private
                     </span>
                   )}
                 </div>
-                <p className="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                <p className="mt-1.5 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {entry.title}
                 </p>
                 <p className="truncate text-xs text-slate-600 dark:text-slate-400">{entry.text}</p>
@@ -329,10 +349,10 @@ export function TabBringYourYear() {
                 type="button"
                 onClick={() => dispatch({ type: 'TOGGLE_PRIVATE', payload: entry.id })}
                 aria-pressed={entry.private}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                   entry.private
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm hover:brightness-110'
+                    : 'border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {entry.private ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}

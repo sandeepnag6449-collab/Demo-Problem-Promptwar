@@ -71,7 +71,7 @@ export function TabShareStory() {
         {storyCards.map((card) => (
           <article
             key={card.id}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col justify-between rounded-2xl border border-slate-200/80 border-t-4 border-t-indigo-500 bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:border-t-indigo-400 dark:bg-slate-900"
           >
             <div>
               <div className="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
