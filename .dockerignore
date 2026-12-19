@@ -1,0 +1,4 @@
+reflectai/node_modules
+reflectai/dist
+.git
+*.log
