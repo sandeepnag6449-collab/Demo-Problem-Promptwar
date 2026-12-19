@@ -105,26 +105,26 @@ export function TabBringYourYear() {
     <div className="space-y-6">
       {/* Live Counters */}
       <section aria-label="Dataset summary counters" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Items</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{coverage.totalItems}</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{coverage.totalItems}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-indigo-200/70 bg-gradient-to-br from-white to-indigo-50/40 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-indigo-900/50 dark:from-slate-900 dark:to-indigo-950/30">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Private Items</p>
-          <p className="mt-1 flex items-center gap-1.5 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+          <p className="mt-1 flex items-center gap-1.5 text-2xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
             <Lock className="h-5 w-5" />
             {coverage.privateCount}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-emerald-200/70 bg-gradient-to-br from-white to-emerald-50/40 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-emerald-900/50 dark:from-slate-900 dark:to-emerald-950/30">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Months Covered</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {coverage.monthsCovered} / 12
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-amber-200/70 bg-gradient-to-br from-white to-amber-50/40 p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-amber-900/50 dark:from-slate-900 dark:to-amber-950/30">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Thin Months (&lt;2)</p>
-          <p className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">
+          <p className="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
             {coverage.thinMonthsCount}
           </p>
         </div>

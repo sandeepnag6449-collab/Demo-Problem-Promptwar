@@ -22,7 +22,7 @@ const TABS = [
 ];
 
 /**
- * Top application header with AI engine status, optional Gemini key input, theme toggle, and tab nav.
+ * Top application header with gradient accent bar, AI engine status, optional Gemini key input, theme toggle, and pill tab nav.
  */
 export function Header({ onRunGemini }) {
   const { state, dispatch } = useReflect();
@@ -39,11 +39,12 @@ export function Header({ onRunGemini }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/85">
+      <div className="h-0.5 w-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500" />
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
@@ -58,17 +59,17 @@ export function Header({ onRunGemini }) {
 
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                 state.aiEngine === 'gemini'
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-slate-200 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300'
               }`}
             >
               <Cpu className="h-3.5 w-3.5" />
               AI Engine: {state.aiEngine === 'gemini' ? 'Gemini' : 'Local Fallback'}
             </span>
 
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-900">
               <KeyRound className="h-3.5 w-3.5 text-slate-400" />
               <input
                 type="password"
@@ -83,7 +84,7 @@ export function Header({ onRunGemini }) {
                   type="button"
                   disabled={busy}
                   onClick={handleAnalyzeClick}
-                  className="rounded bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-0.5 text-xs font-medium text-white shadow-sm hover:brightness-110 disabled:opacity-50"
                 >
                   {busy ? 'Running...' : 'Run'}
                 </button>
@@ -94,14 +95,17 @@ export function Header({ onRunGemini }) {
               type="button"
               onClick={() => dispatch({ type: 'TOGGLE_DARK' })}
               aria-label={state.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               {state.darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        <nav aria-label="Primary tabs" className="mt-3 flex gap-1 overflow-x-auto pb-1">
+        <nav
+          aria-label="Primary tabs"
+          className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-slate-100/90 p-1 dark:bg-slate-900/90"
+        >
           {TABS.map((tab, idx) => {
             const Icon = tab.icon;
             const active = state.activeTab === idx;
@@ -112,10 +116,10 @@ export function Header({ onRunGemini }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => dispatch({ type: 'SET_TAB', payload: idx })}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                 }`}
               >
                 <Icon className="h-4 w-4" />

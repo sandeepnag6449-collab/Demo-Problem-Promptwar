@@ -144,14 +144,28 @@ export function TabPatterns() {
         <div className="h-72 w-full" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={analysis.monthlyStats} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.4} />
+              <defs>
+                <linearGradient id="hoursGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.95} />
+                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.55} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.25} />
               <XAxis dataKey="month" tick={{ fontSize: 12 }} />
               <YAxis yAxisId="left" domain={[0, 10]} tick={{ fontSize: 12 }} label={{ value: 'Energy (1-10)', angle: -90, position: 'insideLeft', fontSize: 11 }} />
               <YAxis yAxisId="right" orientation="right" domain={[0, 70]} tick={{ fontSize: 12 }} label={{ value: 'Hours/wk', angle: 90, position: 'insideRight', fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: '12px',
+                  border: '1px solid rgba(148,163,184,0.3)',
+                  backgroundColor: 'rgba(15,23,42,0.92)',
+                  color: '#f8fafc',
+                  fontSize: '12px',
+                }}
+              />
               <Legend />
-              <Bar yAxisId="right" dataKey="avgHours" name="Avg Hours/wk" fill="#6366f1" radius={[4, 4, 0, 0]} />
-              <Line yAxisId="left" type="monotone" dataKey="avgEnergy" name="Avg Energy (1-10)" stroke="#10b981" strokeWidth={3} connectNulls={false} dot={{ r: 4 }} />
+              <Bar yAxisId="right" dataKey="avgHours" name="Avg Hours/wk" fill="url(#hoursGrad)" radius={[6, 6, 0, 0]} />
+              <Line yAxisId="left" type="monotone" dataKey="avgEnergy" name="Avg Energy (1-10)" stroke="#10b981" strokeWidth={3} connectNulls={false} dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
